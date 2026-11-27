@@ -17,6 +17,7 @@ export interface FrontendStackProps extends StackProps {
   userPoolClientId: string;
   apiUrl: string;
   eventsEndpoint: string;
+  senderAddress: string;
 }
 
 export class FrontendStack extends Stack {
@@ -24,17 +25,16 @@ export class FrontendStack extends Stack {
     super(scope, id, props);
 
     const { appRoot, branch, nodeVersion, pnpmVersion } = config.frontend;
-    const appDomain = this.contextString('appDomain');
-    const appSubdomain = this.contextString('appSubdomain');
+    const { domain, subdomain, appUrl, github } = config;
 
     const app = new amplify.App(this, 'FrontendApp', {
       appName: resourceName('frontend'),
       platform: amplify.Platform.WEB,
       sourceCodeProvider: new GitHubAppSourceCodeProvider({
-        owner: config.github.owner,
-        repository: config.github.repository,
+        owner: github.owner,
+        repository: github.repository,
         accessToken: SecretValue.cfnDynamicReference(
-          new CfnDynamicReference(CfnDynamicReferenceService.SSM, config.github.tokenParameterName),
+          new CfnDynamicReference(CfnDynamicReferenceService.SSM, github.tokenParameterName),
         ),
       }),
       environmentVariables: {
@@ -44,6 +44,7 @@ export class FrontendStack extends Stack {
         PUBLIC_COGNITO_USER_POOL_CLIENT_ID: props.userPoolClientId,
         PUBLIC_API_URL: props.apiUrl,
         PUBLIC_EVENTS_ENDPOINT: props.eventsEndpoint,
+        PUBLIC_SENDER_ADDRESS: props.senderAddress,
       },
       buildSpec: BuildSpec.fromObjectToYaml({
         version: 1,
@@ -90,21 +91,13 @@ export class FrontendStack extends Stack {
       stage: 'PRODUCTION',
     });
 
-    app.addDomain(appDomain).mapSubDomain(main, appSubdomain);
+    app.addDomain(domain).mapSubDomain(main, subdomain);
 
     new CfnOutput(this, 'AmplifyAppId', { value: app.appId });
     new CfnOutput(this, 'AmplifyDefaultDomain', { value: app.defaultDomain });
     new CfnOutput(this, 'MainBranchUrl', {
       value: `https://${main.branchName}.${app.defaultDomain}`,
     });
-    new CfnOutput(this, 'AppUrl', { value: `https://${appSubdomain}.${appDomain}` });
-  }
-
-  private contextString(key: string): string {
-    const value: unknown = this.node.tryGetContext(key);
-    if (typeof value !== 'string' || value.length === 0) {
-      throw new Error(`Context "${key}" must be a non-empty string`);
-    }
-    return value;
+    new CfnOutput(this, 'AppUrl', { value: appUrl });
   }
 }

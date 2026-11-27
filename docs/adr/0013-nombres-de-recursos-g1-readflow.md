@@ -1,6 +1,6 @@
 # 0013 — Todo recurso con nombre propio se llama `g1-readflow-<servicio>`
 
-- **Status:** accepted
+- **Status:** accepted; el prefijo fijo `g1-readflow` lo reemplaza [0016](0016-configuracion-por-variables-de-entorno.md)
 - **Date:** 2026-11-07
 - **Scope:** infrastructure
 

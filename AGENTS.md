@@ -31,9 +31,10 @@ Webapp serverless personal de biblioteca y lectura (EPUB → Kindle). Monorepo: 
 - Los commits los hace siempre el usuario: el agente nunca corre `git commit` ni `git push`. Se trabaja en `main`; rama solo si se pide.
 - Toda decisión de arquitectura → ADR en `docs/adr/`.
 - Contratos (API, eventos, modelo de datos) → `docs/specs/`. No inferirlos del código.
+- Nada del dueño en el repo: dominio, prefijo, región, repo y parámetro SSM salen de `READFLOW_*` (`infrastructure/.env`, GitHub Variables), [ADR 0016](docs/adr/0016-configuracion-por-variables-de-entorno.md).
 - READMEs cortos: qué es, comandos, setup. El detalle va a ADRs/specs.
 - Solo `AGENTS.md`; no crear `CLAUDE.md`.
-- Todos los recursos con `RemovalPolicy.DESTROY`, sin deletionProtection ni terminationProtection, salvo los stacks `g1-readflow-storage` y `g1-readflow-auth`: terminationProtection y tabla, bucket y user pool con `RETAIN` ([ADR 0014](docs/adr/0014-datos-protegidos-contra-destroy.md)).
+- Todos los recursos con `RemovalPolicy.DESTROY`, sin deletionProtection ni terminationProtection, salvo los stacks `<prefijo>-storage` y `<prefijo>-auth`: terminationProtection y tabla, bucket y user pool con `RETAIN` ([ADR 0014](docs/adr/0014-datos-protegidos-contra-destroy.md)).
 
 ## Zonas prohibidas
 

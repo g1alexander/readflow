@@ -12,14 +12,5 @@
       "pnpm-lock.yaml",
       "node_modules"
     ]
-  },
-  "context": {
-    "corsOrigins": [
-      "http://localhost:4321",
-      "https://readflow.g1alexander.com"
-    ],
-    "mailDomain": "g1alexander.com",
-    "appDomain": "g1alexander.com",
-    "appSubdomain": "readflow"
   }
 }

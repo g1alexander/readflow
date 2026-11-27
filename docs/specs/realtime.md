@@ -1,12 +1,12 @@
 # Avisos en tiempo real
 
-Contrato entre la Lambda `notify` y el front para avisar cambios de un libro. Decisiones y porqués: [ALE-10](https://linear.app/g1alexander/issue/ALE-10). Modelo de datos: [modelo-de-datos.md](modelo-de-datos.md). API: [api.md](api.md).
+Contrato entre la Lambda `notify` y el front para avisar cambios de un libro. Modelo de datos: [modelo-de-datos.md](modelo-de-datos.md). API: [api.md](api.md).
 
 ## Base
 
 | Propiedad | Valor |
 | --- | --- |
-| Servicio | AppSync Events (`g1-readflow-realtime`) |
+| Servicio | AppSync Events (`<prefijo>-realtime`) |
 | Endpoint HTTP | `https://<httpDns>/event`. Output `EventsEndpoint`; en el front, `PUBLIC_EVENTS_ENDPOINT` |
 | Namespace | `readflow` |
 | Canal | `/readflow/users/<sub>` (un canal por usuario) |
@@ -22,7 +22,7 @@ El front nunca publica.
 
 ## Cuándo se publica
 
-La Lambda `notify` consume el Stream de `g1-readflow-storage` (filtro: `MODIFY` y `NewImage.entity = BOOK`). Publica un aviso cuando cambia alguno de estos campos entre `OldImage` y `NewImage`:
+La Lambda `notify` consume el Stream de `<prefijo>-storage` (filtro: `MODIFY` y `NewImage.entity = BOOK`). Publica un aviso cuando cambia alguno de estos campos entre `OldImage` y `NewImage`:
 
 - `ingest`
 - `kindle.status`

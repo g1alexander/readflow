@@ -55,6 +55,12 @@ jobs:
   deploy:
     needs: [serverless, infra]
     runs-on: ubuntu-latest
+    env:
+      READFLOW_DOMAIN: ${{ vars.READFLOW_DOMAIN }}
+      READFLOW_SUBDOMAIN: ${{ vars.READFLOW_SUBDOMAIN }}
+      READFLOW_PREFIX: ${{ vars.READFLOW_PREFIX }}
+      READFLOW_REGION: ${{ vars.READFLOW_REGION }}
+      READFLOW_GITHUB_TOKEN_PARAM: ${{ vars.READFLOW_GITHUB_TOKEN_PARAM }}
     defaults:
       run:
         working-directory: infrastructure
@@ -71,6 +77,6 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v5
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: us-east-1
+          aws-region: ${{ vars.READFLOW_REGION || 'us-east-1' }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec cdk deploy --all --require-approval never

@@ -44,10 +44,10 @@ describe('ObservabilityStack', () => {
     body = JSON.stringify(dashboard.Properties.DashboardBody);
   });
 
-  it('creates one dashboard named g1-readflow-dashboard and deletes it with the stack', () => {
+  it('creates one dashboard named readflow-dashboard and deletes it with the stack', () => {
     template.resourceCountIs('AWS::CloudWatch::Dashboard', 1);
     template.hasResource('AWS::CloudWatch::Dashboard', {
-      Properties: { DashboardName: 'g1-readflow-dashboard' },
+      Properties: { DashboardName: 'readflow-dashboard' },
       DeletionPolicy: 'Delete',
     });
   });

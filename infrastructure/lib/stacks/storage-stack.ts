@@ -15,8 +15,7 @@ import {
   type IBucket,
 } from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
-import { resourceName } from '../config.js';
-import { getCorsOrigins } from '../context.js';
+import { config, resourceName } from '../config.js';
 
 export class StorageStack extends Stack {
   readonly table: ITable;
@@ -25,7 +24,7 @@ export class StorageStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, { ...props, terminationProtection: true });
 
-    const corsOrigins = getCorsOrigins(this);
+    const corsOrigins = config.corsOrigins;
 
     this.table = new Table(this, 'Table', {
       tableName: resourceName('table'),

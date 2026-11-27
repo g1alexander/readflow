@@ -4,14 +4,14 @@
 
 ## Antes de empezar
 
-- La cuenta tiene que estar bootstrapeada con `pnpm exec cdk bootstrap --profile alex` (ver `infrastructure/README.md`).
+- La cuenta tiene que estar bootstrapeada con `pnpm exec cdk bootstrap --profile <perfil>` (ver `infrastructure/README.md`).
 
 ## 1. Identity provider
 
 En IAM → Identity providers crear el provider `token.actions.githubusercontent.com`, con audiencia `sts.amazonaws.com`.
 
 ```sh
-aws iam get-open-id-connect-provider --profile alex \
+aws iam get-open-id-connect-provider --profile <perfil> \
   --open-id-connect-provider-arn arn:aws:iam::<ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com \
   --query ClientIDList
 ```
@@ -37,7 +37,7 @@ Trust policy:
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
         },
         "StringLike": {
-          "token.actions.githubusercontent.com:sub": "repo:g1alexander@<OWNER_ID>/readflow@<REPO_ID>:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:<owner>@<OWNER_ID>/<repo>@<REPO_ID>:ref:refs/heads/main"
         }
       }
     }
@@ -50,11 +50,13 @@ GitHub manda el `sub` con los IDs inmutables del owner y del repo (`owner@id/rep
 Permisos del rol:
 
 - `sts:AssumeRole` sobre los roles de bootstrap `arn:aws:iam::<ACCOUNT_ID>:role/cdk-hnb659fds-*`.
-- `ssm:GetParameter` sobre el parámetro `/g1-amplify/github-token`, que `g1-readflow-frontend` lee durante el deploy.
+- `ssm:GetParameter` sobre el parámetro `/<prefijo>/github-token`, que `<prefijo>-frontend` lee durante el deploy.
 
-## 3. Secret en GitHub
+## 3. Secret y variables en GitHub
 
 En Settings → Secrets and variables → Actions → Repository secrets, crear `AWS_ROLE_ARN` con el ARN del rol. Debe ir sin espacios ni salto de línea al final.
+
+En la pestaña **Variables** del mismo menú, crear las mismas `READFLOW_*` del `infrastructure/.env` ([ADR 0016](../adr/0016-configuracion-por-variables-de-entorno.md)). `READFLOW_DOMAIN` es obligatoria. `READFLOW_GITHUB_REPO` no hace falta, porque el workflow usa `GITHUB_REPOSITORY`.
 
 ## Si falla
 

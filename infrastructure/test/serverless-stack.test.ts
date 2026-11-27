@@ -10,7 +10,7 @@ import { ServerlessStack } from '../lib/stacks/serverless-stack.js';
 import { StorageStack } from '../lib/stacks/storage-stack.js';
 
 const env = { account: '123456789012', region: 'us-east-1' };
-const corsOrigins = ['http://localhost:4321', 'https://main.example.amplifyapp.com'];
+const corsOrigins = ['http://localhost:4321', 'https://readflow.example.com'];
 
 function createServerless(app: App, id: string) {
   const storage = new StorageStack(app, `${id}Storage`, { env });
@@ -35,16 +35,16 @@ describe('ServerlessStack', () => {
   let outdir: string;
 
   beforeAll(() => {
-    const app = new App({ context: { corsOrigins, mailDomain: 'example.com' } });
+    const app = new App();
     template = Template.fromStack(createServerless(app, 'TestServerless'));
     outdir = app.synth().directory;
   });
 
   it.each([
-    ['g1-readflow-api', 'api'],
-    ['g1-readflow-metadata', 'metadata'],
-    ['g1-readflow-kindle', 'kindle'],
-    ['g1-readflow-notify', 'notify'],
+    ['readflow-api', 'api'],
+    ['readflow-metadata', 'metadata'],
+    ['readflow-kindle', 'kindle'],
+    ['readflow-notify', 'notify'],
   ])('names %s and packages only its own code plus common', (name, own) => {
     const [fn] = Object.values(
       template.findResources('AWS::Lambda::Function', { Properties: { FunctionName: name } }),
@@ -58,18 +58,18 @@ describe('ServerlessStack', () => {
   });
 
   it.each(['api', 'metadata', 'kindle', 'notify'])(
-    'names the %s Lambda role and log group with the g1-readflow prefix',
+    'names the %s Lambda role and log group with the readflow prefix',
     (service) => {
-      template.hasResourceProperties('AWS::IAM::Role', { RoleName: `g1-readflow-${service}-role` });
+      template.hasResourceProperties('AWS::IAM::Role', { RoleName: `readflow-${service}-role` });
       template.hasResourceProperties('AWS::Logs::LogGroup', {
-        LogGroupName: `/aws/lambda/g1-readflow-${service}`,
+        LogGroupName: `/aws/lambda/readflow-${service}`,
       });
     },
   );
 
-  it('names the HTTP API and the EventBridge rule with the g1-readflow prefix', () => {
-    template.hasResourceProperties('AWS::ApiGatewayV2::Api', { Name: 'g1-readflow-api' });
-    template.hasResourceProperties('AWS::Events::Rule', { Name: 'g1-readflow-epub-uploaded' });
+  it('names the HTTP API and the EventBridge rule with the readflow prefix', () => {
+    template.hasResourceProperties('AWS::ApiGatewayV2::Api', { Name: 'readflow-api' });
+    template.hasResourceProperties('AWS::Events::Rule', { Name: 'readflow-epub-uploaded' });
   });
 
   it('runs the api Lambda on Python 3.13 arm64 with the table and bucket names', () => {
@@ -107,7 +107,7 @@ describe('ServerlessStack', () => {
 
   it('logs every Lambda as JSON at INFO', () => {
     const functions = template.findResources('AWS::Lambda::Function', {
-      Properties: { FunctionName: Match.stringLikeRegexp('^g1-readflow-') },
+      Properties: { FunctionName: Match.stringLikeRegexp('^readflow-') },
     });
     expect(Object.keys(functions)).toHaveLength(4);
     for (const fn of Object.values(functions)) {
@@ -189,7 +189,7 @@ describe('ServerlessStack', () => {
 
   it('sends failed metadata events to SQS after 2 retries', () => {
     template.hasResourceProperties('AWS::SQS::Queue', {
-      QueueName: 'g1-readflow-metadata-failures',
+      QueueName: 'readflow-metadata-failures',
       MessageRetentionPeriod: 1209600,
     });
     template.hasResource('AWS::SQS::Queue', { DeletionPolicy: 'Delete' });
@@ -222,7 +222,7 @@ describe('ServerlessStack', () => {
 
   it('runs the kindle Lambda with 512 MB, 60 s and the sender address', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'g1-readflow-kindle',
+      FunctionName: 'readflow-kindle',
       Runtime: 'python3.13',
       Architectures: ['arm64'],
       Handler: 'kindle.handler.handler',
@@ -242,7 +242,7 @@ describe('ServerlessStack', () => {
   it('consumes the table stream with the spec filter and a failure queue', () => {
     template.resourceCountIs('AWS::SQS::Queue', 2);
     template.hasResourceProperties('AWS::SQS::Queue', {
-      QueueName: 'g1-readflow-kindle-failures',
+      QueueName: 'readflow-kindle-failures',
       MessageRetentionPeriod: 1209600,
     });
     template.hasResourceProperties('AWS::Lambda::EventSourceMapping', {
@@ -278,7 +278,7 @@ describe('ServerlessStack', () => {
 
   it('feeds notify from the stream with BOOK modifications and lets it publish events', () => {
     template.hasResourceProperties('AWS::Lambda::Function', {
-      FunctionName: 'g1-readflow-notify',
+      FunctionName: 'readflow-notify',
       Handler: 'notify.handler.handler',
       Environment: { Variables: { EVENTS_ENDPOINT: Match.anyValue() } },
     });

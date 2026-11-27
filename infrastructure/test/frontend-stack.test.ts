@@ -7,23 +7,22 @@ describe('FrontendStack', () => {
   let template: Template;
 
   beforeAll(() => {
-    const app = new App({
-      context: { appDomain: 'example.com', appSubdomain: 'readflow' },
-    });
+    const app = new App();
     const stack = new FrontendStack(app, 'TestFrontend', {
       env: { account: '123456789012', region: 'us-east-1' },
       userPoolId: 'us-east-1_TestPool',
       userPoolClientId: 'test-client-id',
       apiUrl: 'https://api.example.com',
       eventsEndpoint: 'https://events.example.com/event',
+      senderAddress: 'kindle@example.com',
     });
     template = Template.fromStack(stack);
   });
 
   it('connects the repo through the GitHub App access token, not OAuth', () => {
     template.hasResourceProperties('AWS::Amplify::App', {
-      Repository: 'https://github.com/g1alexander/readflow',
-      AccessToken: '{{resolve:ssm:/g1-amplify/github-token}}',
+      Repository: 'https://github.com/example/readflow',
+      AccessToken: '{{resolve:ssm:/readflow/github-token}}',
       OauthToken: Match.absent(),
       Platform: 'WEB',
     });
@@ -55,6 +54,14 @@ describe('FrontendStack', () => {
           Name: 'PUBLIC_EVENTS_ENDPOINT',
           Value: 'https://events.example.com/event',
         },
+      ]),
+    });
+  });
+
+  it('injects the Kindle sender address as a public build variable', () => {
+    template.hasResourceProperties('AWS::Amplify::App', {
+      EnvironmentVariables: Match.arrayWith([
+        { Name: 'PUBLIC_SENDER_ADDRESS', Value: 'kindle@example.com' },
       ]),
     });
   });

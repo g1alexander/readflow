@@ -4,14 +4,14 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { StorageStack } from '../lib/stacks/storage-stack.js';
 
 const env = { account: '123456789012', region: 'us-east-1' };
-const corsOrigins = ['http://localhost:4321', 'https://main.example.amplifyapp.com'];
+const corsOrigins = ['http://localhost:4321', 'https://readflow.example.com'];
 
 describe('StorageStack', () => {
   let template: Template;
   let stack: StorageStack;
 
   beforeAll(() => {
-    const app = new App({ context: { corsOrigins } });
+    const app = new App();
     stack = new StorageStack(app, 'TestStorage', { env });
     template = Template.fromStack(stack);
   });
@@ -22,7 +22,7 @@ describe('StorageStack', () => {
 
   it('creates the single table from the data model spec', () => {
     template.hasResourceProperties('AWS::DynamoDB::Table', {
-      TableName: 'g1-readflow-table',
+      TableName: 'readflow-table',
       KeySchema: [
         { AttributeName: 'PK', KeyType: 'HASH' },
         { AttributeName: 'SK', KeyType: 'RANGE' },
@@ -49,7 +49,7 @@ describe('StorageStack', () => {
 
   it('creates a private, SSE-S3 bucket without versioning or lifecycle', () => {
     template.hasResourceProperties('AWS::S3::Bucket', {
-      BucketName: 'g1-readflow-bucket',
+      BucketName: 'readflow-bucket',
       PublicAccessBlockConfiguration: {
         BlockPublicAcls: true,
         BlockPublicPolicy: true,
@@ -114,8 +114,4 @@ describe('StorageStack', () => {
     template.hasOutput('BucketName', {});
   });
 
-  it('fails without corsOrigins in the context', () => {
-    const app = new App();
-    expect(() => new StorageStack(app, 'NoCors', { env })).toThrow(/corsOrigins/);
-  });
 });

@@ -2,6 +2,7 @@ import { CfnOutput, Stack, type StackProps } from 'aws-cdk-lib';
 import { HostedZone, TxtRecord } from 'aws-cdk-lib/aws-route53';
 import { EmailIdentity, Identity, type IEmailIdentity } from 'aws-cdk-lib/aws-ses';
 import type { Construct } from 'constructs';
+import { config } from '../config.js';
 
 export class MailStack extends Stack {
   readonly emailIdentity: IEmailIdentity;
@@ -10,10 +11,7 @@ export class MailStack extends Stack {
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id, props);
 
-    const mailDomain: unknown = this.node.tryGetContext('mailDomain');
-    if (typeof mailDomain !== 'string' || mailDomain.length === 0) {
-      throw new Error('Context "mailDomain" must be a non-empty domain string');
-    }
+    const mailDomain = config.domain;
 
     const zone = HostedZone.fromLookup(this, 'Zone', { domainName: mailDomain });
 

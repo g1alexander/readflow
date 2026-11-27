@@ -1,3 +1,4 @@
+import '../lib/load-env.js';
 import { App } from 'aws-cdk-lib';
 import { config, resourceName } from '../lib/config.js';
 import { AuthStack } from '../lib/stacks/auth-stack.js';
@@ -41,6 +42,7 @@ new FrontendStack(app, resourceName('frontend'), {
   userPoolClientId: auth.userPoolClient.userPoolClientId,
   apiUrl: serverless.apiUrl,
   eventsEndpoint: realtime.eventsEndpoint,
+  senderAddress: mail.senderAddress,
 });
 
 new ObservabilityStack(app, resourceName('observability'), {

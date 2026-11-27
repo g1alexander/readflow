@@ -1,13 +1,13 @@
 # API HTTP
 
-Contrato entre el front y la Lambda `api`. Decisiones y porqués: [ALE-14](https://linear.app/g1alexander/issue/ALE-14), [ALE-15](https://linear.app/g1alexander/issue/ALE-15), [ALE-17](https://linear.app/g1alexander/issue/ALE-17), [ALE-30](https://linear.app/g1alexander/issue/ALE-30) y [ADR 0008](../adr/0008-http-api-una-lambda-con-router.md). Modelo de datos: [modelo-de-datos.md](modelo-de-datos.md).
+Contrato entre el front y la Lambda `api`. Decisiones y porqués: [ADR 0008](../adr/0008-http-api-una-lambda-con-router.md). Modelo de datos: [modelo-de-datos.md](modelo-de-datos.md).
 
 ## Base
 
 | Propiedad | Valor |
 | --- | --- |
 | Tipo | API Gateway HTTP API, stage `$default` |
-| Base URL | Output `ApiUrl` de `g1-readflow-serverless`; en el front, `PUBLIC_API_URL` (sin `/` final; las rutas se concatenan como `${PUBLIC_API_URL}/books`) |
+| Base URL | Output `ApiUrl` de `<prefijo>-serverless`; en el front, `PUBLIC_API_URL` (sin `/` final; las rutas se concatenan como `${PUBLIC_API_URL}/books`) |
 | Formato | JSON UTF-8 (`content-type: application/json`) |
 | Throttling | 10 rps, burst 20, para todo el stage. Exceso → `429` de API Gateway |
 

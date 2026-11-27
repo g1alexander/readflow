@@ -1,6 +1,6 @@
 import { App } from 'aws-cdk-lib';
 import { Match, Template } from 'aws-cdk-lib/assertions';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { MailStack } from '../lib/stacks/mail-stack.js';
 
 const env = { account: '123456789012', region: 'us-east-1' };
@@ -10,7 +10,7 @@ describe('MailStack', () => {
   let template: Template;
 
   beforeAll(() => {
-    const app = new App({ context: { mailDomain } });
+    const app = new App();
     const stack = new MailStack(app, 'TestMail', { env });
     template = Template.fromStack(stack);
   });
@@ -39,8 +39,13 @@ describe('MailStack', () => {
     template.hasOutput('SenderAddress', { Value: `kindle@${mailDomain}` });
   });
 
-  it('fails without mailDomain in the context', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('fails without READFLOW_DOMAIN', () => {
+    vi.stubEnv('READFLOW_DOMAIN', '');
     const app = new App();
-    expect(() => new MailStack(app, 'NoDomain', { env })).toThrow(/mailDomain/);
+    expect(() => new MailStack(app, 'NoDomain', { env })).toThrow(/READFLOW_DOMAIN/);
   });
 });

@@ -28,8 +28,7 @@ import type { IEmailIdentity } from 'aws-cdk-lib/aws-ses';
 import { Queue } from 'aws-cdk-lib/aws-sqs';
 import type { Construct } from 'constructs';
 import { join } from 'node:path';
-import { resourceName } from '../config.js';
-import { getCorsOrigins } from '../context.js';
+import { config, resourceName } from '../config.js';
 
 export interface ServerlessStackProps extends StackProps {
   table: ITable;
@@ -233,7 +232,7 @@ export class ServerlessStack extends Stack {
       apiName: resourceName('api'),
       createDefaultStage: false,
       corsPreflight: {
-        allowOrigins: getCorsOrigins(this),
+        allowOrigins: config.corsOrigins,
         allowMethods: [
           CorsHttpMethod.GET,
           CorsHttpMethod.POST,
