@@ -2,7 +2,7 @@
 
 Biblioteca personal de EPUB, serverless en AWS. Subes un libro, se extraen sus metadatos y, cuando empiezas a leerlo llega a tu Kindle por correo.
 
-![demo](docs/assets/demo.gif)
+![demo](docs/assets/image.png)
 
 ## Cómo se usa
 
@@ -13,12 +13,12 @@ Biblioteca personal de EPUB, serverless en AWS. Subes un libro, se extraen sus m
 
 ## Arquitectura
 
-| Carpeta           | Qué es                                                                 |
-| ----------------- | ---------------------------------------------------------------------- |
-| `frontend/`       | Astro + Tailwind, en Amplify Hosting                                   |
-| `serverless/`     | Lambdas Python 3.13: `api`, `metadata`, `kindle`, `notify`             |
-| `infrastructure/` | CDK v2 (TypeScript): un stack por dominio                              |
-| `docs/`           | [ADRs](docs/adr/), [specs](docs/specs/), [runbooks](docs/runbooks/)    |
+| Carpeta           | Qué es                                                              |
+| ----------------- | ------------------------------------------------------------------- |
+| `frontend/`       | Astro + Tailwind, en Amplify Hosting                                |
+| `serverless/`     | Lambdas Python 3.13: `api`, `metadata`, `kindle`, `notify`          |
+| `infrastructure/` | CDK v2 (TypeScript): un stack por dominio                           |
+| `docs/`           | [ADRs](docs/adr/), [specs](docs/specs/), [runbooks](docs/runbooks/) |
 
 ## Requisitos
 
@@ -33,14 +33,14 @@ Biblioteca personal de EPUB, serverless en AWS. Subes un libro, se extraen sus m
 cp infrastructure/.env.example infrastructure/.env
 ```
 
-| Variable                      | Obligatoria | Default                   | Para qué                                          |
-| ----------------------------- | ----------- | ------------------------- | ------------------------------------------------- |
+| Variable                      | Obligatoria | Default                   | Para qué                                                   |
+| ----------------------------- | ----------- | ------------------------- | ---------------------------------------------------------- |
 | `READFLOW_DOMAIN`             | sí          | —                         | App en `<subdominio>.<dominio>`, correo `kindle@<dominio>` |
-| `READFLOW_GITHUB_REPO`        | sí (local)  | `GITHUB_REPOSITORY` en CI | `owner/repo` que construye Amplify                |
-| `READFLOW_SUBDOMAIN`          | no          | `readflow`                | Subdominio de la app                              |
-| `READFLOW_PREFIX`             | no          | `readflow`                | Nombre de stacks y recursos (`<prefijo>-*`)       |
-| `READFLOW_REGION`             | no          | `us-east-1`               | Región                                            |
-| `READFLOW_GITHUB_TOKEN_PARAM` | no          | `/<prefijo>/github-token` | Parámetro SSM con el PAT de GitHub                |
+| `READFLOW_GITHUB_REPO`        | sí (local)  | `GITHUB_REPOSITORY` en CI | `owner/repo` que construye Amplify                         |
+| `READFLOW_SUBDOMAIN`          | no          | `readflow`                | Subdominio de la app                                       |
+| `READFLOW_PREFIX`             | no          | `readflow`                | Nombre de stacks y recursos (`<prefijo>-*`)                |
+| `READFLOW_REGION`             | no          | `us-east-1`               | Región                                                     |
+| `READFLOW_GITHUB_TOKEN_PARAM` | no          | `/<prefijo>/github-token` | Parámetro SSM con el PAT de GitHub                         |
 
 El bucket se llama `<prefijo>-bucket` y su nombre es único en todo S3: usa un prefijo propio (ej. `ana-readflow`). No cambies el prefijo después del primer deploy: los stacks se recrean y los datos quedan huérfanos ([ADR 0016](docs/adr/0016-configuracion-por-variables-de-entorno.md)).
 
