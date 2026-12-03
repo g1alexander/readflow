@@ -2,7 +2,7 @@ import { STATES, isState, queryBooks, getBook, kindleErrorText, matchesQuery, mo
 import { getSettings } from './api';
 import { $, bindSearch, btn, esc, icon, coverHTML, fmtDate, pill, ICON_SM, STATE_BTN } from './ui';
 
-const TOREAD_LIMIT = 5;
+const COLUMN_LIMIT = 4;
 const OTHER_STATES = STATES.map((s) => s.id).filter((s) => s !== 'toread');
 
 const detailHref = (b: Book) => `/libro?id=${encodeURIComponent(b.id)}`;
@@ -44,8 +44,11 @@ export async function initBoard() {
 
   const byState = (s: StateId) => (s === 'toread' ? toread : others.filter((b) => b.state === s));
   const countLabel = (s: StateId) => byState(s).length + (s === 'toread' && toreadMore ? '+' : '');
-  const seeAllHTML = () => {
-    const href = '/biblioteca?status=toread' + (query ? '&q=' + encodeURIComponent(query) : '');
+  const hasMore = (s: StateId) => (s === 'toread' ? toreadMore : byState(s).length > COLUMN_LIMIT);
+  const columnHTML = (s: StateId, mobile: boolean) => byState(s).slice(0, COLUMN_LIMIT).map((b) => cardHTML(b, mobile)).join('');
+  const seeAllHTML = (s: StateId) => {
+    if (!hasMore(s)) return '';
+    const href = `/biblioteca?status=${s}` + (query ? '&q=' + encodeURIComponent(query) : '');
     return `<a class="${btn('ghost')} min-h-9 text-[13px] text-s-ink hover:text-s-ink hover:bg-white/60" href="${esc(href)}">Ver todos ${icon('chev', ICON_SM)}</a>`;
   };
 
@@ -80,17 +83,17 @@ export async function initBoard() {
           <h3 class="flex items-center gap-2 font-bold text-sm text-s-ink"><span class="size-[9px] rounded-full bg-s-dot"></span>${s.name}</h3>
           <span class="text-xs font-bold text-s-ink bg-white/70 px-2 py-0.5 rounded-full">${countLabel(s.id)}</span>
         </div>
-        ${list.map((b) => cardHTML(b, false)).join('') || '<p class="text-[13px] text-s-ink opacity-70 px-1 py-2">Suelta un libro aquí</p>'}
-        ${s.id === 'toread' ? seeAllHTML() : ''}
+        ${columnHTML(s.id, false) || '<p class="text-[13px] text-s-ink opacity-70 px-1 py-2">Suelta un libro aquí</p>'}
+        ${seeAllHTML(s.id)}
       </section>`;
     }).join('');
 
     tabs.innerHTML = STATES.map((s) => `<button type="button" class="shrink-0 min-h-10 px-3.5 rounded-full border-2 border-line-soft bg-surface text-ink-2 text-[13px] font-bold whitespace-nowrap aria-selected:bg-s-bg aria-selected:text-s-ink aria-selected:border-s-ink" role="tab" data-state="${s.id}" data-tab="${s.id}" aria-selected="${s.id === mobileTab}">${s.name} · ${countLabel(s.id)}</button>`).join('');
 
     mlist.dataset.state = mobileTab;
-    mlist.innerHTML = (byState(mobileTab).map((b) => cardHTML(b, true)).join('') ||
+    mlist.innerHTML = (columnHTML(mobileTab, true) ||
       '<p class="text-[13px] text-s-ink opacity-70 px-1 py-2">No hay libros en este estado</p>') +
-      (mobileTab === 'toread' ? seeAllHTML() : '');
+      seeAllHTML(mobileTab);
 
     const last = [...toread, ...others].filter((b) => b.kindle).sort((a, b) => b.kindle!.at.localeCompare(a.kindle!.at))[0];
     $('#kindle-last').textContent = last?.kindle ? `Último envío: ${last.title} · ${fmtDate(last.kindle.at)}` : 'Sin envíos todavía';
@@ -101,7 +104,7 @@ export async function initBoard() {
     const q = query || undefined;
     try {
       const [first, rest] = await Promise.all([
-        queryBooks({ status: ['toread'], limit: TOREAD_LIMIT, q }),
+        queryBooks({ status: ['toread'], limit: COLUMN_LIMIT, q }),
         queryBooks({ status: OTHER_STATES, q }),
       ]);
       if (current !== generation) return;
@@ -117,7 +120,7 @@ export async function initBoard() {
   async function reloadToread() {
     const current = generation;
     try {
-      const { books, nextCursor } = await queryBooks({ status: ['toread'], limit: TOREAD_LIMIT, q: query || undefined });
+      const { books, nextCursor } = await queryBooks({ status: ['toread'], limit: COLUMN_LIMIT, q: query || undefined });
       if (current !== generation) return;
       toread = books;
       toreadMore = nextCursor !== null;
@@ -136,8 +139,8 @@ export async function initBoard() {
       if (book.state !== 'toread') others.splice(oi >= 0 ? oi : 0, 0, book);
       else {
         toread.splice(ti >= 0 ? ti : 0, 0, book);
-        if (toread.length > TOREAD_LIMIT) {
-          toread.length = TOREAD_LIMIT;
+        if (toread.length > COLUMN_LIMIT) {
+          toread.length = COLUMN_LIMIT;
           toreadMore = true;
         }
       }
