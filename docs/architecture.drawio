@@ -1,5 +1,5 @@
 <mxfile host="65bd71144e">
-    <diagram id="readflow-arch" name="Readflow — Arquitectura AWS">
+    <diagram id="readflow-arch" name="Arquitectura">
         <mxGraphModel dx="1498" dy="940" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2650" pageHeight="1750" math="0" shadow="0">
             <root>
                 <mxCell id="0" />
@@ -263,6 +263,71 @@
                 </mxCell>
                 <mxCell id="notes" value="&lt;b&gt;Notas de la arquitectura&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;b&gt;Flujo A (1-8) — alta de libro:&lt;/b&gt; el navegador pide una URL prefirmada, sube el EPUB directo a S3 y el evento Object Created llega por EventBridge a la Lambda de metadata, que guarda la portada en el mismo bucket y la metadata en DynamoDB (fallos a la DLQ &lt;i&gt;metadata-failures&lt;/i&gt;).&lt;br&gt;&lt;b&gt;Flujo B (9-14) — estado y envío:&lt;/b&gt; al pasar un libro a &lt;i&gt;Reading&lt;/i&gt; (o al reenviarlo), DynamoDB Streams (solo con &lt;i&gt;ingest=ready&lt;/i&gt;) dispara la Lambda kindle, que arma el correo y SES lo envía al Kindle (fallos a la DLQ &lt;i&gt;kindle-failures&lt;/i&gt;).&lt;br&gt;&lt;b&gt;Flujo C (15-17) — avisos:&lt;/b&gt; ante cualquier cambio de un libro, la Lambda notify publica &lt;i&gt;{bookId}&lt;/i&gt; en AppSync Events y el navegador relee el libro por la API (sin polling).&lt;br&gt;&lt;br&gt;• &lt;b&gt;Amplify Hosting&lt;/b&gt; incluye build, CDN y certificado; el sitio Astro es estático (SSG), así que toda la lógica vive en las Lambdas.&lt;br&gt;• &lt;b&gt;API Gateway&lt;/b&gt; valida el JWT de Cognito antes de invocar cualquier Lambda: ninguna función queda expuesta sin autenticación. Throttling 10 rps / ráfaga 20.&lt;br&gt;• &lt;b&gt;SES&lt;/b&gt; necesita identidad verificada y que esa dirección esté en la &lt;i&gt;Approved Personal Document E-mail List&lt;/i&gt; de tu cuenta de Amazon; en sandbox solo envía a destinos verificados.&lt;br&gt;• &lt;b&gt;DynamoDB Streams&lt;/b&gt; desacopla el cambio de estado del envío del correo: si SES falla, se reintenta sin romper la llamada a la API.&lt;br&gt;• &lt;b&gt;Route 53&lt;/b&gt;: hosted zone creada a mano (dominio en registrador externo); MailStack publica DKIM y DMARC del remitente SES; Amplify publica el subdominio &lt;i&gt;readflow&lt;/i&gt; del front y administra su certificado TLS.&lt;br&gt;• &lt;b&gt;GitHub Actions&lt;/b&gt;: en cada push a &lt;i&gt;main&lt;/i&gt; que toca serverless/infrastructure corre lint y tests y hace &lt;i&gt;cdk deploy --all&lt;/i&gt; asumiendo por OIDC el rol &lt;i&gt;ci-cd-github-actions&lt;/i&gt; (creado a mano); el front lo sigue construyendo Amplify.&lt;br&gt;• &lt;b&gt;CloudWatch&lt;/b&gt;: logs JSON con retención de 1 semana y un dashboard (invocaciones, errores, latencia, profundidad de DLQs, IteratorAge del Stream).&lt;br&gt;• &lt;b&gt;Stacks CDK&lt;/b&gt;: storage, mail, auth, realtime, serverless, frontend y observability; storage y auth con terminationProtection y RETAIN.&lt;br&gt;• &lt;b&gt;Línea punteada&lt;/b&gt; = respuesta, integración externa o pieza de fase 2 aún sin definir." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F7F9FA;strokeColor=#879196;fontColor=#232F3E;fontSize=12;align=left;verticalAlign=top;spacing=14;" parent="1" vertex="1">
                     <mxGeometry x="40" y="1430" width="2440" height="245" as="geometry" />
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+    <diagram id="readflow-dynamo" name="DynamoDB">
+        <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="t" value="Readflow — DynamoDB single-table" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#232F3E;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="20" width="800" height="34" as="geometry" />
+                </mxCell>
+                <mxCell id="st" value="Tabla &amp;lt;prefijo&amp;gt;-table · contrato en docs/specs/modelo-de-datos.md" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontColor=#232F3E;fontSize=13;fontColor=#545B64;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="55" width="800" height="20" as="geometry" />
+                </mxCell>
+                <mxCell id="ddb" value="&lt;b&gt;Amazon DynamoDB&lt;/b&gt;&lt;br&gt;&amp;lt;prefijo&amp;gt;-table" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=#4D72F3;gradientDirection=north;fillColor=#3334B9;strokeColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.dynamodb;" vertex="1" parent="1">
+                    <mxGeometry x="80" y="130" width="78" height="78" as="geometry" />
+                </mxCell>
+                <mxCell id="props" value="&lt;b&gt;Propiedades&lt;/b&gt;&lt;br&gt;&lt;br&gt;Claves: &lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;PK&lt;/font&gt; / &lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;SK&lt;/font&gt; (string, genéricas)&lt;br&gt;Billing: On-demand&lt;br&gt;PITR: activado&lt;br&gt;Stream: &lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;NEW_AND_OLD_IMAGES&lt;/font&gt;&lt;br&gt;GSI: ninguno · TTL: ninguno&lt;br&gt;Removal: RETAIN + terminationProtection" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=12;fontColor=#232F3E;strokeColor=#C925D1;fillColor=#FFFFFF;strokeColor=#3334B9;" vertex="1" parent="1">
+                    <mxGeometry x="220" y="100" width="380" height="170" as="geometry" />
+                </mxCell>
+                <mxCell id="keys" value="&lt;b&gt;Items&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;PK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;SK&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;entity&lt;br&gt;USER#&amp;lt;sub&amp;gt;&amp;nbsp;&amp;nbsp;SETTINGS&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;SETTINGS&lt;br&gt;USER#&amp;lt;sub&amp;gt;&amp;nbsp;&amp;nbsp;AUTHOR#&amp;lt;slug&amp;gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;AUTHOR&lt;br&gt;USER#&amp;lt;sub&amp;gt;&amp;nbsp;&amp;nbsp;BOOK#&amp;lt;ulid&amp;gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;BOOK&lt;br&gt;BOOK#&amp;lt;ulid&amp;gt;&amp;nbsp;EVENT#&amp;lt;ulid&amp;gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;EVENT&lt;/font&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=12;fontColor=#232F3E;strokeColor=#C925D1;fillColor=#FFFFFF;strokeColor=#3334B9;" vertex="1" parent="1">
+                    <mxGeometry x="660" y="100" width="460" height="170" as="geometry" />
+                </mxCell>
+                <mxCell id="stream" value="&lt;b&gt;DynamoDB Streams&lt;/b&gt;&lt;br&gt;dispara λ kindle (kindle.requestedAt + ingest=ready)&lt;br&gt;y λ notify (cualquier cambio del libro)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=12;fontColor=#232F3E;strokeColor=#C925D1;fillColor=#FFFFFF;strokeColor=#ED7100;align=center;verticalAlign=middle;" vertex="1" parent="1">
+                    <mxGeometry x="1180" y="130" width="400" height="110" as="geometry" />
+                </mxCell>
+                <mxCell id="es" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#232F3E;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="ddb" target="stream">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="119" y="90" />
+                            <mxPoint x="1380" y="90" />
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="book" value="&lt;b&gt;Book&lt;/b&gt; — &lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;USER#&amp;lt;sub&amp;gt; / BOOK#&amp;lt;ulid&amp;gt;&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;id&lt;/font&gt; ULID, lo genera POST /uploads&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;name&lt;/font&gt; nombre; la metadata lo reemplaza&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;authors[]&lt;/font&gt; {id: slug, name}&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;status&lt;/font&gt; toread · upnext · reading · onhold · finished · dropped&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;type&lt;/font&gt; opcional&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;score&lt;/font&gt; 1–5, opcional&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;year&lt;/font&gt; opcional, de dc:date&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;epubKey · epubFileName · epubSize&lt;/font&gt; &lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;coverKey&lt;/font&gt; users/&amp;lt;sub&amp;gt;/books/&amp;lt;id&amp;gt;/cover.&amp;lt;ext&amp;gt;&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;ingest&lt;/font&gt; pending · ready · failed&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;ingestError&lt;/font&gt; solo con failed&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;createdAt · updatedAt&lt;/font&gt; ISO-8601 UTC" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=12;fontColor=#232F3E;strokeColor=#C925D1;fillColor=#FFFFFF;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="330" width="560" height="330" as="geometry" />
+                </mxCell>
+                <mxCell id="kindle" value="&lt;b&gt;Book.kindle&lt;/b&gt; (map, ausente = nunca pedido)&lt;br&gt;&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;requestedAt&lt;/font&gt; lo escribe la API; cada valor = pedido nuevo&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;processedFor&lt;/font&gt; idempotencia de λ kindle&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;status&lt;/font&gt; sending · sent · failed&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;at&lt;/font&gt; fecha del último resultado&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;error&lt;/font&gt; too_large · kindle_email_missing · ses_error · ingest_failed" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=12;fontColor=#232F3E;strokeColor=#C925D1;fillColor=#FFFFFF;" vertex="1" parent="1">
+                    <mxGeometry x="40" y="700" width="560" height="170" as="geometry" />
+                </mxCell>
+                <mxCell id="author" value="&lt;b&gt;Author&lt;/b&gt; — &lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;USER#&amp;lt;sub&amp;gt; / AUTHOR#&amp;lt;slug&amp;gt;&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;id&lt;/font&gt; slug (NFKD, minúsculas, guiones)&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;name&lt;/font&gt; nombre canónico&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;createdAt&lt;/font&gt;&lt;br&gt;&lt;br&gt;Alta con &lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;attribute_not_exists(SK)&lt;/font&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=12;fontColor=#232F3E;strokeColor=#C925D1;fillColor=#FFFFFF;" vertex="1" parent="1">
+                    <mxGeometry x="660" y="330" width="460" height="170" as="geometry" />
+                </mxCell>
+                <mxCell id="settings" value="&lt;b&gt;Settings&lt;/b&gt; — &lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;USER#&amp;lt;sub&amp;gt; / SETTINGS&lt;/font&gt;&lt;br&gt;&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;kindleEmail&lt;/font&gt; destino @kindle.com&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;updatedAt&lt;/font&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=12;fontColor=#232F3E;strokeColor=#C925D1;fillColor=#FFFFFF;" vertex="1" parent="1">
+                    <mxGeometry x="660" y="540" width="460" height="120" as="geometry" />
+                </mxCell>
+                <mxCell id="event" value="&lt;b&gt;Event&lt;/b&gt; — &lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;BOOK#&amp;lt;ulid&amp;gt; / EVENT#&amp;lt;ulid&amp;gt;&lt;/font&gt;&lt;br&gt;&lt;br&gt;Partición propia: el tablero nunca la lee.&lt;br&gt;&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;bookId&lt;/font&gt;&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;kind&lt;/font&gt; uploaded · ingest_ready · ingest_failed · status_changed · kindle_requested · kindle_sent · kindle_failed&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;data&lt;/font&gt; depende de kind&lt;br&gt;&lt;font face=&quot;JetBrains Mono, monospace&quot;&gt;at&lt;/font&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fontSize=12;fontColor=#232F3E;strokeColor=#C925D1;fillColor=#FFFFFF;" vertex="1" parent="1">
+                    <mxGeometry x="1180" y="330" width="400" height="330" as="geometry" />
+                </mxCell>
+                <mxCell id="ek" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#232F3E;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=1;" edge="1" parent="1" source="book" target="kindle">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="ea" value="authors[].id" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#232F3E;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;exitX=1;exitY=0.25;entryX=0;entryY=0.5;dashed=1;" edge="1" parent="1" source="book" target="author">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="ee" value="historial (BOOK#&amp;lt;id&amp;gt;)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;dashed=1;strokeColor=#232F3E;fontSize=11;fontColor=#232F3E;labelBackgroundColor=#FFFFFF;endArrow=blockThin;endFill=1;exitX=1;exitY=0.85;entryX=0;entryY=0.85;" edge="1" parent="1" source="book" target="event">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="630" y="610.5" />
+                            <mxPoint x="630" y="680" />
+                            <mxPoint x="1150" y="680" />
+                            <mxPoint x="1150" y="610.5" />
+                        </Array>
+                    </mxGeometry>
                 </mxCell>
             </root>
         </mxGraphModel>
