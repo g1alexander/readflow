@@ -5,8 +5,8 @@ const items = [
   'Problema',
   'Solución',
   'Demo',
-  'Presentación de arquitectura',
-  'Aprendizajes, desafíos y hacia dónde va este proyecto',
+  'Arquitectura',
+  'Aprendizajes',
   'Preguntas',
 ]
 </script>
