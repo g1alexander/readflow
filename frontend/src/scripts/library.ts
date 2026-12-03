@@ -2,6 +2,7 @@ import { STATES, TYPES, NO_TYPE, isState, isType, typeOf, stateName, matchesQuer
 import { $, bindSearch, esc, coverHTML, CHIP, STATE_CHIP, TYPE_CHIP } from './ui';
 
 const PAGE_SIZE = 24;
+const SKELETON = '<div class="aspect-[2/3] rounded-[10px] bg-line animate-pulse" aria-hidden="true"></div>'.repeat(12);
 
 const isTypeFilter = (v: string): v is TypeFilter => v === NO_TYPE || isType(v);
 const csv = (v: string | null) => (v ?? '').split(',').map((x) => x.trim()).filter(Boolean);
@@ -62,14 +63,19 @@ export async function initLibrary() {
   }
 
   function render() {
-    grid.innerHTML = books.map(tileHTML).join('');
+    grid.setAttribute('aria-busy', String(loading));
+    grid.innerHTML = loading && !books.length ? SKELETON : books.map(tileHTML).join('');
     const n = books.length;
     $('#summary').textContent = n ? `${n}${done ? '' : '+'} ${n === 1 ? 'libro' : 'libros'}` + (query ? ` para «${query}»` : '') : '';
     status.textContent = failed ? 'No se pudieron cargar más libros.' : loading ? 'Cargando…' : !n ? 'No hay libros con estos filtros.' : '';
   }
 
-  async function loadMore() {
+  function loadMore() {
     if (loading || done) return;
+    fetchPage(false);
+  }
+
+  async function fetchPage(replace: boolean) {
     loading = true;
     failed = false;
     render();
@@ -83,8 +89,11 @@ export async function initLibrary() {
         q: query || undefined,
       });
       if (current !== generation) return;
-      const seen = new Set(books.map((b) => b.id));
-      books.push(...page.books.filter((b) => !seen.has(b.id)));
+      if (replace) books = page.books;
+      else {
+        const seen = new Set(books.map((b) => b.id));
+        books.push(...page.books.filter((b) => !seen.has(b.id)));
+      }
       cursor = page.nextCursor;
       done = cursor === null;
     } catch (err) {
@@ -100,15 +109,18 @@ export async function initLibrary() {
     }
   }
 
-  function reset() {
+  function reload() {
     generation++;
-    books = [];
     cursor = null;
     done = false;
-    loading = false;
+    fetchPage(true);
+  }
+
+  function reset() {
+    books = [];
     syncUrl();
     renderChips();
-    loadMore();
+    reload();
   }
 
   const sentinel = $('#sentinel');
@@ -150,7 +162,7 @@ export async function initLibrary() {
     } else if (i >= 0) books.splice(i, 1);
     render();
   });
-  onReconnect(reset);
+  onReconnect(reload);
 
   reset();
   subscribe();

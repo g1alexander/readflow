@@ -96,7 +96,7 @@ export type CoverSize = keyof typeof COVER;
 
 export function coverHTML(c: CoverData, size: CoverSize): string {
   const s = COVER[size];
-  const img = c.cover ? `<img class="absolute inset-0 size-full object-cover" src="${esc(c.cover)}" alt="" onerror="this.remove()">` : '';
+  const img = c.cover ? `<img class="absolute inset-0 size-full object-cover" src="${esc(c.cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '';
   const initialOnly = !s.author;
   return `<div class="relative shrink-0 overflow-hidden flex flex-col justify-between aspect-[2/3] bg-(--c-bg) text-(--c-ink) ${s.box}" style="--c-bg:${esc(c.bg)};--c-ink:${esc(c.ink)}" aria-hidden="true">${img}
     <span class="font-display font-bold tracking-[-0.01em] ${s.title}">${esc(initialOnly ? c.title.charAt(0) : c.title)}</span>
