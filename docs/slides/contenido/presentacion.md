@@ -23,7 +23,7 @@ Me di cuenta de algo muy manual que tenía que hacer y era esto:
 
 Eran unos pasos muy manuales que dije y, si se puede, automatizar. O sea, Libro me trae toda la metadata del libro porque, cuando tú lo importas, te aparece el cover y toda la información. Para enviarlo a través de correo, obviamente puedes hacerlo mediante API lo mismo con notion
 
-Dicho esto empecé a buscar alternativas para hacerlo un poco más automático y no tener que hacer pasos tan manuales. Ahí creé esta primera versión, que es en n8n y es un flujo, y me funciona bastante bien. A día de hoy lo sigo utilizando
+Dicho esto empecé a buscar alternativas para hacerlo un poco más automático y no tener que hacer pasos tan manuales. Ahí creé esta primera versión, que es en n8n y es un flujo, y me funcionó bastante bien. Lo usé hasta terminar Read Flow; ya migré todo y lo apagué
 
 ---
 
@@ -69,7 +69,7 @@ De ahí aprendí a configurar varios recursos con los que no tenía ni idea, com
 
 Sobre las mejoras futuras:
 
-- Voy a seguir utilizando la plataforma. La verdad me encantó y creo que voy a migrar lo que tenía hacia acá.
+- Voy a seguir utilizando la plataforma. La verdad me encantó: ya migré lo que tenía en n8n hacia acá.
 - El tema de agregar los highlights de Kindle para pasarlos de Kindle acá y luego importarlos en mi cerebro digital. Ya tengo ideas de cómo hacerlo y estaré viendo cuál es la mejor opción para hacerlos llegar acá más fácilmente.
 
 ---
