@@ -68,7 +68,7 @@ Recorrer los 7 pasos. Todo eso se puede automatizar: el EPUB ya trae la metadata
   <div class="card">
     <span class="pill s-finished">v1</span>
     <h2 class="text-xl font-bold mt-3 mb-2">Flujo en n8n</h2>
-    <p class="text-sm">Automatiza los pasos. Sigo usándolo hoy.</p>
+    <p class="text-sm">Primera versión. Read Flow ya la reemplazó.</p>
   </div>
   <div class="card" style="border-color:var(--brand)">
     <span class="pill s-reading">v2</span>
@@ -85,7 +85,7 @@ Recorrer los 7 pasos. Todo eso se puede automatizar: el EPUB ya trae la metadata
 </div>
 
 <!--
-Busqué alternativas para no hacer pasos tan manuales. Primera versión en n8n, funciona bien y la sigo usando.
+Busqué alternativas para no hacer pasos tan manuales. Primera versión en n8n; la usé hasta terminar Read Flow, migré y lo apagué.
 Read Flow: lo mismo, como producto propio en AWS.
 -->
 
@@ -113,143 +113,18 @@ Demo en vivo: subir el EPUB desde Downloads, ver metadata y cover, enviar al Kin
 -->
 
 ---
-
-<div class="kicker">03 · Demo</div>
-
-# Read Flow
-
-<div class="flex justify-center">
-  <img src="/app.png" class="rounded-[20px] border max-h-[340px]" style="border-color:var(--line);box-shadow:var(--shadow-cover)" />
-</div>
-
-<!-- Respaldo por si falla la demo en vivo. -->
-
+layout: center
+class: text-center
 ---
 
-<div class="kicker">04 · Arquitectura</div>
+<div class="kicker mb-3">04 · Arquitectura</div>
 
-# Alcance: MVP sin irse al extremo
-
-<div class="grid grid-cols-2 gap-6 mt-6">
-  <div class="card">
-    <span class="pill s-reading">Dentro</span>
-    <ul class="mt-3 text-sm space-y-1.5">
-      <li>Biblioteca y tablero por estado</li>
-      <li>Metadata y cover desde el EPUB</li>
-      <li>Envío al Kindle con un clic</li>
-      <li>Avisos en tiempo real</li>
-    </ul>
-  </div>
-  <div class="card">
-    <span class="pill s-dropped">Fuera (por ahora)</span>
-    <ul class="mt-3 text-sm space-y-1.5">
-      <li>Highlights del Kindle</li>
-      <li>Multiusuario a escala</li>
-      <li>Integración con Notion</li>
-    </ul>
-  </div>
-</div>
-
----
-
-<div class="kicker">04 · Arquitectura</div>
-
-# Stack
-
-<div class="grid grid-cols-3 gap-4 mt-6">
-  <div class="card"><div class="kicker !text-[0.65rem]">Frontend</div><div class="display text-xl font-bold mt-2">Astro + Tailwind</div></div>
-  <div class="card"><div class="kicker !text-[0.65rem]">Backend</div><div class="display text-xl font-bold mt-2">Python 3.13</div></div>
-  <div class="card"><div class="kicker !text-[0.65rem]">Infra</div><div class="display text-xl font-bold mt-2">AWS CDK</div></div>
-  <div class="card"><div class="kicker !text-[0.65rem]">CI/CD</div><div class="display text-xl font-bold mt-2">GitHub Actions</div></div>
-  <div class="card"><div class="kicker !text-[0.65rem]">Diseño UI</div><div class="display text-xl font-bold mt-2">Claude Desktop</div></div>
-  <div class="card"><div class="kicker !text-[0.65rem]">Construcción</div><div class="display text-xl font-bold mt-2">Claude Code</div></div>
-</div>
-
----
-
-<div class="kicker">04 · Arquitectura</div>
-
-# Cómo fluye un libro
-
-<div class="flex gap-2 flex-wrap mb-5">
-  <span class="pill s-toread">Route 53</span>
-  <span class="pill s-toread">Amplify Hosting</span>
-  <span class="pill s-toread">Cognito</span>
-</div>
-
-<div class="flex flex-col gap-3">
-  <div class="flex items-center gap-2" v-click>
-    <span class="pill s-upnext w-24 justify-center">Subida</span>
-    <span class="node">Navegador</span><span class="arrow">→</span>
-    <span class="node">API Gateway</span><span class="arrow">→</span>
-    <span class="node">λ api</span><span class="arrow">→</span>
-    <span class="node">S3</span>
-  </div>
-  <div class="flex items-center gap-2" v-click>
-    <span class="pill s-reading w-24 justify-center">Metadata</span>
-    <span class="node">S3</span><span class="arrow">→</span>
-    <span class="node">EventBridge</span><span class="arrow">→</span>
-    <span class="node">λ metadata</span><span class="arrow">→</span>
-    <span class="node">DynamoDB</span>
-  </div>
-  <div class="flex items-center gap-2" v-click>
-    <span class="pill s-finished w-24 justify-center">Kindle</span>
-    <span class="node">DynamoDB Stream</span><span class="arrow">→</span>
-    <span class="node">λ kindle</span><span class="arrow">→</span>
-    <span class="node">SES</span><span class="arrow">→</span>
-    <span class="node">Kindle</span>
-  </div>
-  <div class="flex items-center gap-2" v-click>
-    <span class="pill s-onhold w-24 justify-center">Aviso</span>
-    <span class="node">DynamoDB Stream</span><span class="arrow">→</span>
-    <span class="node">λ notify</span><span class="arrow">→</span>
-    <span class="node">AppSync Events</span><span class="arrow">→</span>
-    <span class="node">Navegador</span>
-  </div>
-</div>
+<h1 class="!text-5xl">Presentación de arquitectura</h1>
+<p class="text-xl muted -mt-2">Serverless en AWS</p>
 
 <!--
-Aquí abrir docs/architecture.drawio para el detalle.
+Abrir docs/architecture.drawio: página "Arquitectura" para el flujo completo y página "DynamoDB" para el modelo de datos.
 Todo desplegado con CDK, un stack por dominio. Deploy continuo con GitHub Actions.
--->
-
----
-
-<div class="kicker">04 · Arquitectura</div>
-
-# DynamoDB: una sola tabla
-
-<div class="grid grid-cols-[1fr_1.3fr] gap-6 mt-4">
-  <div class="card text-sm">
-    <div class="kicker !text-[0.65rem] mb-3">PK / SK</div>
-    <div class="space-y-2">
-      <div><code>USER#sub</code> · <code>BOOK#ulid</code></div>
-      <div><code>USER#sub</code> · <code>AUTHOR#slug</code></div>
-      <div><code>USER#sub</code> · <code>SETTINGS</code></div>
-      <div><code>BOOK#ulid</code> · <code>EVENT#ulid</code></div>
-    </div>
-    <div class="mt-4 flex gap-2 flex-wrap">
-      <span class="pill s-upnext">On-demand</span>
-      <span class="pill s-reading">PITR</span>
-      <span class="pill s-onhold">Stream</span>
-    </div>
-  </div>
-  <div class="card text-sm">
-    <div class="kicker !text-[0.65rem] mb-3">Book</div>
-    <div class="grid grid-cols-2 gap-x-4 gap-y-1.5">
-      <div><code>name</code></div><div><code>authors[]</code></div>
-      <div><code>status</code></div><div><code>score</code> 1–5</div>
-      <div><code>year</code></div><div><code>type</code></div>
-      <div><code>epubKey</code></div><div><code>coverKey</code></div>
-      <div><code>ingest</code></div><div><code>kindle{status, at}</code></div>
-      <div><code>createdAt</code></div><div><code>updatedAt</code></div>
-    </div>
-  </div>
-</div>
-
-<!--
-ingest: pending | ready | failed. kindle.status: sending | sent | failed.
-El Stream dispara las Lambdas kindle y notify.
 -->
 
 ---
@@ -306,10 +181,6 @@ Charlas de la comunidad: una compartida aquí y la de Marcia con Kiro.
 # Próximos pasos
 
 <div class="flex flex-col gap-3 mt-6">
-  <div class="card flex items-center gap-4">
-    <span class="pill s-reading">Ya</span>
-    <span class="font-medium">Migrar del flujo n8n a Read Flow</span>
-  </div>
   <div class="card flex items-center gap-4">
     <span class="pill s-upnext">Siguiente</span>
     <span class="font-medium">Highlights del Kindle → segundo cerebro</span>
