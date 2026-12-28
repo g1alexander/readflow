@@ -190,7 +190,7 @@ Bucket privado (Block Public Access completo). El navegador sube y descarga solo
 | Cifrado | SSE-S3 |
 | Ownership | `BucketOwnerEnforced` (sin ACLs) |
 | TLS | Obligatorio (`enforceSSL`) |
-| CORS | `PUT` y `GET`, header `content-type`; orígenes desde el context `corsOrigins` de `infrastructure/cdk.json` |
+| CORS | `PUT` y `GET`, header `content-type`; origen `https://<subdominio>.<dominio>`, desde `corsOrigins` en `infrastructure/lib/config.ts` |
 | Versioning / lifecycle | Ninguno |
 | Removal policy | `RETAIN`, sin `autoDeleteObjects` (ADR 0014) |
 

@@ -1,8 +1,10 @@
 # Crear un usuario en Cognito
 
-El User Pool no tiene registro público (`selfSignUpEnabled: false`) y el login es por email. Los usuarios se crean por CLI, y el reset de contraseña también se hace por CLI. Ver [ADR 0006](../adr/0006-login-email-password-srp-sin-hosted-ui.md).
+El User Pool no tiene registro público (`selfSignUpEnabled: false`): el usuario se crea por CLI. Se entra con passkey o con un código enviado al correo. Ver [ADR 0017](../adr/0017-login-passkey-y-codigo-por-correo.md).
 
-El frontend no maneja `NEW_PASSWORD_REQUIRED`, así que el usuario tiene que quedar `CONFIRMED`, con una contraseña permanente.
+La UI no usa contraseña, pero Cognito la acepta por API y el usuario tiene que quedar `CONFIRMED`. Por eso se fija una aleatoria que no se guarda.
+
+Para recibir el código, SES necesita production access ([runbook](ses-production-access.md)) o que el correo sea un destinatario verificado.
 
 ## 1. Obtener el User Pool
 
@@ -21,16 +23,21 @@ aws cognito-idp admin-create-user --user-pool-id "$POOL_ID" --region us-east-1 -
   --message-action SUPPRESS
 ```
 
-## 3. Fijar la contraseña
+## 3. Fijar una contraseña aleatoria
 
 ```sh
 aws cognito-idp admin-set-user-password --user-pool-id "$POOL_ID" --region us-east-1 --profile <perfil> \
-  --username "$EMAIL" --password '<password>' --permanent
+  --username "$EMAIL" --password "$(openssl rand -base64 32)Aa1!" --permanent
 ```
 
-Este mismo comando sirve para resetear la contraseña de un usuario existente.
+Si el usuario ya existía con una contraseña conocida, este mismo comando la invalida. Ejecutarlo después de comprobar que se puede entrar con passkey o con código.
 
 Esperado: `aws cognito-idp admin-get-user --user-pool-id "$POOL_ID" --region us-east-1 --profile <perfil> --username "$EMAIL" --query UserStatus` devuelve `"CONFIRMED"`.
+
+## 4. Registrar la passkey
+
+1. En la app, escribir el correo y usar **Enviarme un código**.
+2. **Ajustes → Passkeys → Registrar passkey**.
 
 No hace falta crear nada en DynamoDB. Los ajustes del usuario se guardan con el primer `PUT /settings`. Hasta que configure el email de Kindle, los envíos devuelven `409 kindle_email_missing`.
 
@@ -38,6 +45,7 @@ No hace falta crear nada en DynamoDB. Los ajustes del usuario se guardan con el 
 
 | Síntoma | Causa probable |
 | --- | --- |
-| `UsernameExistsException` | El usuario ya existe; para cambiarle la contraseña, saltar al paso 3 |
+| `UsernameExistsException` | El usuario ya existe; saltar al paso 3 |
 | `InvalidPasswordException` | La contraseña no cumple la política por defecto de Cognito: 8+ caracteres, con mayúscula, minúscula, número y símbolo |
-| Toast "Paso de inicio de sesión no soportado: CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED" | Falta el paso 3: el usuario quedó en `FORCE_CHANGE_PASSWORD` |
+| No llega el código | SES en sandbox, identidad del dominio sin verificar, `email_verified` distinto de `true`, o correo no registrado (la UI no lo distingue) |
+| "Las passkeys solo funcionan en el dominio de Readflow" | La app se abrió desde otro dominio (`localhost` o `amplifyapp.com`) |

@@ -21,6 +21,7 @@ const storage = new StorageStack(app, resourceName('storage'), { env });
 const mail = new MailStack(app, resourceName('mail'), { env });
 
 const auth = new AuthStack(app, resourceName('auth'), { env });
+auth.addDependency(mail);
 
 const realtime = new RealtimeStack(app, resourceName('realtime'), { env, userPool: auth.userPool });
 

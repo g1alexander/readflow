@@ -21,11 +21,14 @@ export const config = {
   get subdomain() {
     return optional('READFLOW_SUBDOMAIN') ?? 'readflow';
   },
+  get appHost() {
+    return `${this.subdomain}.${this.domain}`;
+  },
   get appUrl() {
-    return `https://${this.subdomain}.${this.domain}`;
+    return `https://${this.appHost}`;
   },
   get corsOrigins() {
-    return ['http://localhost:4321', this.appUrl];
+    return [this.appUrl];
   },
   get github() {
     const repo = optional('READFLOW_GITHUB_REPO') ?? optional('GITHUB_REPOSITORY');

@@ -17,10 +17,26 @@ describe('AuthStack', () => {
 
   it('creates an admin-only pool that signs in by email', () => {
     template.hasResourceProperties('AWS::Cognito::UserPool', {
-      UserPoolTier: 'LITE',
+      UserPoolTier: 'ESSENTIALS',
       AdminCreateUserConfig: { AllowAdminCreateUserOnly: true },
       UsernameAttributes: ['email'],
       UsernameConfiguration: { CaseSensitive: false },
+    });
+  });
+
+  it('allows passkeys bound to the app domain and email codes', () => {
+    template.hasResourceProperties('AWS::Cognito::UserPool', {
+      Policies: { SignInPolicy: { AllowedFirstAuthFactors: Match.arrayWith(['EMAIL_OTP', 'WEB_AUTHN']) } },
+      WebAuthnRelyingPartyID: 'readflow.example.com',
+    });
+  });
+
+  it('sends the codes through the SES domain identity', () => {
+    template.hasResourceProperties('AWS::Cognito::UserPool', {
+      EmailConfiguration: {
+        EmailSendingAccount: 'DEVELOPER',
+        From: 'Readflow <login@example.com>',
+      },
     });
   });
 
@@ -35,10 +51,10 @@ describe('AuthStack', () => {
     });
   });
 
-  it('creates a public SRP-only client without OAuth', () => {
+  it('creates a public choice-based client without SRP or OAuth', () => {
     template.hasResourceProperties('AWS::Cognito::UserPoolClient', {
       GenerateSecret: false,
-      ExplicitAuthFlows: ['ALLOW_USER_SRP_AUTH', 'ALLOW_REFRESH_TOKEN_AUTH'],
+      ExplicitAuthFlows: ['ALLOW_USER_AUTH', 'ALLOW_REFRESH_TOKEN_AUTH'],
       PreventUserExistenceErrors: 'ENABLED',
       AllowedOAuthFlows: Match.absent(),
     });

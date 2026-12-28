@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { StorageStack } from '../lib/stacks/storage-stack.js';
 
 const env = { account: '123456789012', region: 'us-east-1' };
-const corsOrigins = ['http://localhost:4321', 'https://readflow.example.com'];
+const corsOrigins = ['https://readflow.example.com'];
 
 describe('StorageStack', () => {
   let template: Template;

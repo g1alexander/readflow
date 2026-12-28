@@ -1,6 +1,6 @@
 # 0006 — El login es email + contraseña con SRP desde la UI propia, sin Hosted UI
 
-- **Status:** accepted
+- **Status:** superseded by [0017](0017-login-passkey-y-codigo-por-correo.md)
 - **Date:** 2026-10-21
 - **Scope:** auth, frontend, infrastructure
 

@@ -11,7 +11,7 @@ API_URL=$(aws cloudformation describe-stacks --stack-name <prefijo>-serverless -
 
 ## 2. Access token
 
-1. Iniciar sesión en el front (local o Amplify).
+1. Iniciar sesión en `https://<subdominio>.<dominio>`.
 2. DevTools → **Application → Local Storage** (o **Session Storage** si no se marcó "recordarme") → el origen del front.
 3. Copiar el valor de la key `CognitoIdentityServiceProvider.<clientId>.<usuario>.accessToken` (no la de `idToken`).
 
@@ -69,4 +69,4 @@ aws s3 ls "s3://<prefijo>-bucket/$(jq -r .book.epubKey /tmp/upload.json)" --prof
 | `403 SignatureDoesNotMatch` en el PUT | Falta `content-type: application/epub+zip` o es otro |
 | `403 AccessDenied` / `Request has expired` en el PUT | La URL venció (15 min); pedir otra con `POST /uploads` |
 | `429` | Throttling del stage (10 rps / burst 20) |
-| CORS en el navegador | El origen no está en el context `corsOrigins`; actualizar `cdk.json` y desplegar `<prefijo>-serverless` (API) y `<prefijo>-storage` (PUT del EPUB a S3) |
+| CORS en el navegador | Solo se acepta `https://<subdominio>.<dominio>` (`corsOrigins` en `infrastructure/lib/config.ts`); si cambió, desplegar `<prefijo>-serverless` (API) y `<prefijo>-storage` (PUT del EPUB a S3) |

@@ -6,7 +6,7 @@ Biblioteca personal de EPUB, serverless en AWS. Subes un libro, se extraen sus m
 
 ## Cómo se usa
 
-1. Entra con tu email y contraseña.
+1. Entra con tu passkey o con un código que llega a tu correo. La passkey se registra en **Ajustes**.
 2. En **Ajustes**, pega tu dirección `@kindle.com`. Luego agrega en Amazon el remitente que muestra la página a tu lista de correos aprobados.
 3. Sube un EPUB. La portada, el título y el autor aparecen solos.
 4. Pasa el libro a lectura y se envía a tu Kindle. El estado se actualiza en vivo.
@@ -35,7 +35,7 @@ cp infrastructure/.env.example infrastructure/.env
 
 | Variable                      | Obligatoria | Default                   | Para qué                                                   |
 | ----------------------------- | ----------- | ------------------------- | ---------------------------------------------------------- |
-| `READFLOW_DOMAIN`             | sí          | —                         | App en `<subdominio>.<dominio>`, correo `kindle@<dominio>` |
+| `READFLOW_DOMAIN`             | sí          | —                         | App en `<subdominio>.<dominio>`, correos `kindle@<dominio>` y `login@<dominio>` |
 | `READFLOW_GITHUB_REPO`        | sí (local)  | `GITHUB_REPOSITORY` en CI | `owner/repo` que construye Amplify                         |
 | `READFLOW_SUBDOMAIN`          | no          | `readflow`                | Subdominio de la app                                       |
 | `READFLOW_PREFIX`             | no          | `readflow`                | Nombre de stacks y recursos (`<prefijo>-*`)                |
@@ -65,6 +65,8 @@ El bucket se llama `<prefijo>-bucket` y su nombre es único en todo S3: usa un p
 La app queda en `https://<subdominio>.<dominio>`.
 
 ## Desarrollo local
+
+La API y S3 solo aceptan el dominio de producción: en local la UI carga sin datos.
 
 ```sh
 cd frontend && cp .env.example .env.local   # llenar con los outputs de CDK

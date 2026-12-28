@@ -14,7 +14,7 @@ Uso supuesto: 1 usuario, 10 EPUB/mes (2 MB), 1 GB en S3, 500 requests API, 10 en
 | Lambda ×4 (ARM, ~550 invocaciones) | 0,00 |
 | DynamoDB (on-demand, PITR, streams) | < 0,01 |
 | AppSync Events | < 0,01 |
-| Cognito (Lite, 1 MAU) | 0,00 |
+| Cognito (Essentials, 1 MAU) | 0,00 |
 | SQS ×2 (DLQs) | 0,00 |
 | CloudWatch (logs, 1 dashboard) | 0,00 |
 | EventBridge (eventos S3, bus default) | 0,00 |

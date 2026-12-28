@@ -40,10 +40,21 @@ import { btn, PAGE_TITLE, SUBTITLE, FIELD, FIELD_LABEL } from '../scripts/ui';
         </ol>
       </section>
     </Panel>
+
+    <Panel title="Passkeys" titleId="passkeys-title">
+      <p class="text-sm text-muted">Entra sin esperar el código por correo. Puedes guardar la passkey en tu dispositivo o en tu gestor de contraseñas.</p>
+      <p class="text-sm text-muted" id="passkeys-status" role="status">Cargando…</p>
+      <ul class="flex flex-col divide-y divide-line-soft" id="passkeys-list" hidden></ul>
+      <div class="flex flex-wrap gap-2.5">
+        <button class={btn('primary')} type="button" id="passkeys-add" disabled>Registrar passkey</button>
+      </div>
+    </Panel>
   </CenteredPage>
 </Base>
 
 <script>
   import { initSettings } from '../scripts/settings';
+  import { initPasskeys } from '../scripts/passkeys';
   initSettings();
+  initPasskeys();
 </script>

@@ -19,7 +19,7 @@ Contrato entre el front y la Lambda `api`. Decisiones y porqués: [ADR 0008](../
 
 ## CORS
 
-- Orígenes: context `corsOrigins` de `cdk.json` (los mismos que el bucket).
+- Origen: solo `https://<subdominio>.<dominio>`, desde `corsOrigins` en `infrastructure/lib/config.ts` (el mismo del bucket).
 - Métodos: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`. Headers: `authorization`, `content-type`.
 - El preflight `OPTIONS` lo responde API Gateway sin authorizer.
 

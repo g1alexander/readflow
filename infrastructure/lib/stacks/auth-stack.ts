@@ -1,12 +1,13 @@
-import { CfnOutput, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
+import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from 'aws-cdk-lib';
 import {
   AccountRecovery,
   FeaturePlan,
   UserPool,
+  UserPoolEmail,
   type UserPoolClient,
 } from 'aws-cdk-lib/aws-cognito';
 import type { Construct } from 'constructs';
-import { resourceName } from '../config.js';
+import { config, resourceName } from '../config.js';
 
 export class AuthStack extends Stack {
   readonly userPool: UserPool;
@@ -17,10 +18,18 @@ export class AuthStack extends Stack {
 
     this.userPool = new UserPool(this, 'UserPool', {
       userPoolName: resourceName('userpool'),
-      featurePlan: FeaturePlan.LITE,
+      featurePlan: FeaturePlan.ESSENTIALS,
       selfSignUpEnabled: false,
       signInAliases: { email: true },
       signInCaseSensitive: false,
+      signInPolicy: { allowedFirstAuthFactors: { password: true, passkey: true, emailOtp: true } },
+      passkeyRelyingPartyId: config.appHost,
+      email: UserPoolEmail.withSES({
+        fromEmail: `login@${config.domain}`,
+        fromName: 'Readflow',
+        sesVerifiedDomain: config.domain,
+        sesRegion: config.region,
+      }),
       autoVerify: { email: true },
       accountRecovery: AccountRecovery.EMAIL_ONLY,
       removalPolicy: RemovalPolicy.RETAIN,
@@ -28,7 +37,8 @@ export class AuthStack extends Stack {
 
     this.userPoolClient = this.userPool.addClient('WebClient', {
       userPoolClientName: resourceName('web'),
-      authFlows: { userSrp: true },
+      authFlows: { user: true },
+      authSessionValidity: Duration.minutes(15),
       generateSecret: false,
       preventUserExistenceErrors: true,
       disableOAuth: true,
